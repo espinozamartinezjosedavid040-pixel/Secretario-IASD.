@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#13294B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Secretaría IASD — Actas y Junta</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon">IASD</div><div><h1>Secretaría IASD</h1><small>Tablet • Celular • Offline</small></div></div>
+    <nav class="nav-list">
+      <button class="nav-btn active" data-sec="inicio"><span>📋 Inicio de Junta</span></button>
+      <button class="nav-btn" data-sec="asistencia"><span>👥 Asistencia</span><span class="nav-badge" id="badge-asistencia">0</span></button>
+      <button class="nav-btn" data-sec="agenda"><span>📌 Agenda / Puntos</span><span class="nav-badge" id="badge-agenda">0</span></button>
+      <button class="nav-btn" data-sec="informes"><span>📊 Informes y Roles</span></button>
+      <button class="nav-btn" data-sec="minutas"><span>🗳️ Minutas / Votos</span><span class="nav-badge" id="badge-minutas">0</span></button>
+      <button class="nav-btn" data-sec="libros"><span>📚 7 Libros Iglesia</span></button>
+      <button class="nav-btn" data-sec="cierre"><span>📄 Cierre y PDF</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-gold btn-sm" onclick="openSyncModal()">🔄 Vincular Celular / Tablet</button>
+      <button class="btn btn-ghost btn-sm" onclick="openHistorialModal()">🗂️ Historial de Actas</button>
+      <button class="btn btn-ghost btn-sm" onclick="archivarYNuevaJunta()">✨ Nueva Junta</button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title" id="topbar-church">Iglesia Adventista del Séptimo Día</span>
+        <span class="pill pill-status" id="pill-junta-status">⏳ Sin iniciar</span>
+        <span class="pill pill-presentes" id="pill-presentes">Presentes: 0</span>
+        <span class="pill pill-saved" id="pill-saved">💾 Offline</span>
+        <button type="button" class="pill pill-sync" id="pill-sync" onclick="openSyncModal()">🔄 Vincular Cel/Tablet</button>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" onclick="openHistorialModal()">🗂️ Historial</button>
+        <button class="btn btn-primary btn-sm" onclick="switchSection('cierre')">📄 Acta / PDF</button>
+      </div>
+    </header>
+
+    <nav class="mobile-tabs">
+      <button class="nav-btn active" data-sec="inicio">📋 Inicio</button>
+      <button class="nav-btn" data-sec="asistencia">👥 Asist. (<span id="mbadge-asistencia">0</span>)</button>
+      <button class="nav-btn" data-sec="agenda">📌 Agenda (<span id="mbadge-agenda">0</span>)</button>
+      <button class="nav-btn" data-sec="informes">📊 Informes</button>
+      <button class="nav-btn" data-sec="minutas">🗳️ Minutas (<span id="mbadge-minutas">0</span>)</button>
+      <button class="nav-btn" data-sec="libros">📚 7 Libros</button>
+      <button class="nav-btn" data-sec="cierre">📄 Cierre</button>
+    </nav>
+
+    <div class="content-scroll">
+      <section class="section active" id="sec-inicio">
+        <div class="section-header">
+          <div><h2>Inicio de Junta Directiva</h2><p>Datos generales de la sesión y arranque oficial.</p></div>
+          <button class="btn btn-success btn-lg" id="btn-iniciar-junta" onclick="iniciarJunta()">▶️ Iniciar Junta</button>
+        </div>
+        <div class="card">
+          <div class="grid-2">
+            <div class="field"><label for="junta-iglesia">Nombre de la Iglesia</label><input type="text" id="junta-iglesia" placeholder="Ej. Iglesia Adventista Central" /></div>
+            <div class="field"><label>Tipo de Junta</label><div class="segmented"><button type="button" class="seg-btn active" id="tipo-ordinaria" onclick="setTipoJunta('Ordinaria')">Ordinaria</button><button type="button" class="seg-btn" id="tipo-extraordinaria" onclick="setTipoJunta('Extraordinaria')">Extraordinaria</button></div></div>
+            <div class="field"><label for="junta-fecha">Fecha de la Junta</label><input type="date" id="junta-fecha" /></div>
+            <div class="field"><label for="junta-quien-oro">Quién dirigió la oración inicial</label><input type="text" id="junta-quien-oro" placeholder="Nombre del hermano/a" /></div>
+            <div class="field"><label for="junta-hora-inicio">Hora de inicio de la junta</label><div class="input-row"><input type="time" id="junta-hora-inicio" /><button type="button" class="btn btn-outline" onclick="setNowTime('junta-hora-inicio','horaInicio')">🕒 Hora actual</button></div></div>
+            <div class="field"><label for="junta-hora-oracion">Hora de inicio de la oración</label><div class="input-row"><input type="time" id="junta-hora-oracion" /><button type="button" class="btn btn-outline" onclick="setNowTime('junta-hora-oracion','horaOracion')">🙏 Hora actual</button></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-asistencia">
+        <div class="section-header">
+          <div><h2>Asistencia y Cargos</h2><p>Control de miembros presentes y cargos.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-outline btn-sm" onclick="guardarPlantillaAsistentes()">💾 Guardar lista base</button><button class="btn btn-primary btn-sm" onclick="cargarPlantillaAsistentes()">📥 Cargar lista base</button></div>
+        </div>
+        <div class="counter-banner">
+          <div><div style="font-size:13px;opacity:0.85;">Quórum / Votación</div><div class="counter-big">Presentes: <span id="display-presentes">0</span></div><small id="counter-mode-label" style="opacity:0.85;">Calculado automáticamente</small></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><div class="stepper"><button type="button" onclick="adjustPresentes(-1)">−</button><input type="number" id="manual-presentes-input" min="0" value="0" /><button type="button" onclick="adjustPresentes(1)">+</button></div><button type="button" class="btn btn-gold btn-sm" onclick="syncPresentesAuto()">🔄 Auto</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Agregar Asistente</div>
+          <div class="grid-2">
+            <div class="field"><label for="asist-nombre">Nombre completo</label><input type="text" id="asist-nombre" placeholder="Ej. Hno. Carlos Mendoza" /></div>
+            <div class="field"><label for="asist-cargo">Cargo</label><select id="asist-cargo" onchange="toggleCargoLibre()"><option value="Pastor">Pastor</option><option value="Anciano">Anciano</option><option value="Secretario/a">Secretario/a</option><option value="Tesorero/a">Tesorero/a</option><option value="Diáconos">Diáconos</option><option value="Diaconisas">Diaconisas</option><option value="Escuela Sabática">Escuela Sabática</option><option value="Ministerio Personal">Ministerio Personal</option><option value="Jóvenes JA">Jóvenes JA</option><option value="Mayordomía">Mayordomía</option><option value="Comunicación">Comunicación</option><option value="Dorcas">Dorcas</option><option value="OTRO">Otro (Texto libre...)</option></select></div>
+          </div>
+          <div class="field" id="wrap-cargo-libre" style="display:none;"><label for="asist-cargo-libre">Especificar cargo</label><input type="text" id="asist-cargo-libre" placeholder="Ej. Conquistadores, Aventureros..." /></div>
+          <button type="button" class="btn btn-primary btn-lg" style="width:100%;" onclick="addAsistente()">➕ Agregar a la Asistencia</button>
+        </div>
+        <div class="card"><div class="card-title"><span>Lista de Asistentes</span><span class="pill pill-presentes" id="list-count-pill">0 en lista</span></div><div class="item-list" id="asistencia-list"></div></div>
+      </section>
+
+      <section class="section" id="sec-agenda">
+        <div class="section-header"><div><h2>Agenda / Puntos a Tratar</h2><p>Anota temas y conviértelos directo en minutas.</p></div></div>
+        <div class="card">
+          <div class="field"><label for="agenda-titulo">Tema o punto a tratar</label><input type="text" id="agenda-titulo" placeholder="Ej. Traslado de feligresía, Campaña..." /></div>
+          <div class="field"><label for="agenda-notas">Notas previas (opcional)</label><textarea id="agenda-notas" style="min-height:70px;" placeholder="Antecedentes..."></textarea></div>
+          <button type="button" class="btn btn-primary btn-lg" style="width:100%;" onclick="addAgendaItem()">➕ Agregar Punto a la Agenda</button>
+        </div>
+        <div class="card"><div class="card-title">Puntos en Agenda</div><div class="item-list" id="agenda-list"></div></div>
+      </section>
+
+      <section class="section" id="sec-informes">
+        <div class="section-header"><div><h2>Informes Especiales</h2><p>Tesorería y Rol de Predicadores.</p></div></div>
+        <div class="card">
+          <div class="card-title">💰 Informe de Tesorería</div>
+          <div class="grid-3">
+            <div class="field"><label for="tes-saldo-ant">Saldo Anterior ($)</label><input type="number" step="0.01" id="tes-saldo-ant" placeholder="0.00" /></div>
+            <div class="field"><label for="tes-diezmos">Diezmos ($)</label><input type="number" step="0.01" id="tes-diezmos" placeholder="0.00" /></div>
+            <div class="field"><label for="tes-ofrendas">Ofrendas ($)</label><input type="number" step="0.01" id="tes-ofrendas" placeholder="0.00" /></div>
+            <div class="field"><label for="tes-locales">Fondos Locales ($)</label><input type="number" step="0.01" id="tes-locales" placeholder="0.00" /></div>
+            <div class="field"><label for="tes-salidas">Salidas / Remesas ($)</label><input type="number" step="0.01" id="tes-salidas" placeholder="0.00" /></div>
+            <div class="field"><label for="tes-saldo-actual">Saldo Actual ($) <label style="font-weight:500;font-size:12px;"><input type="checkbox" id="tes-manual-check" /> Manual</label></label><input type="number" step="0.01" id="tes-saldo-actual" placeholder="0.00" readonly /></div>
+          </div>
+          <div class="treasury-summary"><div class="stat-box"><small>Saldo Ant.</small><strong id="sum-ant">$0.00</strong></div><div class="stat-box"><small>Entradas</small><strong id="sum-ent">$0.00</strong></div><div class="stat-box"><small>Salidas</small><strong id="sum-sal">$0.00</strong></div><div class="stat-box highlight"><small>Saldo Actual</small><strong id="sum-act">$0.00</strong></div></div>
+          <div class="field" style="margin-top:14px;"><label for="tes-obs">Observaciones del Tesorero/a</label><textarea id="tes-obs" placeholder="Detalles..."></textarea></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>🎤 Rol de Predicadores y Participaciones</span><button type="button" class="btn btn-primary btn-sm" onclick="addRolRow()">➕ Agregar Fecha</button></div>
+          <datalist id="cultos-sugeridos"><option value="Sábado - Culto Divino"></option><option value="Sábado - Sociedad de Jóvenes"></option><option value="Miércoles - Culto de Oración"></option><option value="Domingo - Culto Evangelístico"></option></datalist>
+          <div class="table-wrap"><table><thead><tr><th style="width:155px;">Fecha</th><th style="width:185px;">Plataforma / Culto</th><th>Predicador</th><th>Anciano de Turno</th><th style="width:65px;">Quitar</th></tr></thead><tbody id="roles-tbody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section class="section" id="sec-minutas">
+        <div class="section-header">
+          <div><h2>Minutas y Votos</h2><p>Nomenclatura automática <strong>00X/MM-AAAA</strong>.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-outline btn-sm" onclick="syncMinutasMesAnio()">🔄 Actualizar Mes/Año</button><button type="button" class="btn btn-primary btn-lg" onclick="addMinuta()">➕ Nueva Minuta / Voto</button></div>
+        </div>
+        <div id="minutas-list"></div>
+      </section>
+
+      <section class="section" id="sec-libros">
+        <div class="section-header"><div><h2>Biblioteca — 7 Libros de la Iglesia</h2><p>Guarda PDFs offline o enlaces y sincronízalos entre tablet y celular.</p></div></div>
+        <div class="card" style="padding:12px;"><input type="search" id="libros-search" placeholder="🔍 Buscar libro..." oninput="renderLibros()" /></div>
+        <div class="books-grid" id="libros-grid"></div>
+      </section>
+
+      <section class="section" id="sec-cierre">
+        <div class="section-header">
+          <div><h2>Término de Junta y Exportación</h2><p>Registra el cierre, revisa el acta y exporta a PDF o texto.</p></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-outline btn-lg" onclick="copiarActaTexto()">📋 Copiar Texto</button><button type="button" class="btn btn-primary btn-lg" onclick="imprimirActaPDF()">🖨️ Descargar / PDF</button></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Datos de Cierre</div>
+          <div class="grid-3">
+            <div class="field"><label for="cierre-hora">Hora de término</label><div class="input-row"><input type="time" id="cierre-hora" /><button type="button" class="btn btn-outline" onclick="setNowTime('cierre-hora','horaTermino')">🕒 Hora actual</button></div></div>
+            <div class="field"><label for="cierre-oracion">Quién dirigió la oración final</label><input type="text" id="cierre-oracion" placeholder="Nombre del hermano/a" /></div>
+            <div class="field"><label for="cierre-secretario">Nombre del Secretario/a</label><input type="text" id="cierre-secretario" placeholder="Nombre y apellido" /></div>
+          </div>
+          <div class="field"><label>Firma táctil del Secretario/a (opcional)</label><div class="sig-wrap"><canvas id="sig-canvas" width="520" height="150"></canvas><div style="margin-top:8px;"><button type="button" class="btn btn-outline btn-sm" onclick="clearSignature()">🧹 Limpiar firma</button></div></div></div>
+        </div>
+        <div class="card"><div class="card-title"><span>Vista Previa del Acta Completa</span><button type="button" class="btn btn-gold btn-sm" onclick="archivarYNuevaJunta()">💾 Archivar y Nueva</button></div><div class="acta-preview" id="acta-preview-box"></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="phone-bottom-bar">
+  <button type="button" onclick="switchSection('minutas')">🗳️<span>Minutas</span></button>
+  <button type="button" onclick="switchSection('libros')">📚<span>7 Libros</span></button>
+  <button type="button" onclick="openSyncModal()">🔄<span>Vincular</span></button>
+  <button type="button" class="primary" onclick="switchSection('cierre')">📄<span>PDF</span></button>
+</div>
+<div id="printable-acta"></div>
+
+<div class="modal-backdrop" id="modal-sync">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;"><h3 style="margin:0;color:var(--navy);">🔄 Vincular Tablet y Celular</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-sync')">✖ Cerrar</button></div>
+    <p style="margin-top:0;color:var(--muted);font-size:14px;">Conecta ambos dispositivos para pasar actas, minutas, lista base y los 7 libros con sus PDFs.</p>
+    <div class="card" style="background:#F8FAFC;margin-bottom:14px;">
+      <div class="card-title" style="margin-bottom:8px;">📡 Opción 1: Sincronización en Vivo (con Internet)</div>
+      <div id="sync-status-msg" style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px;">Estado: Sin vincular</div>
+      <div class="grid-2">
+        <div style="background:#fff;padding:12px;border-radius:10px;border:1px solid var(--border);"><strong>En la TABLET (Enviar):</strong><div class="sync-code-box" id="host-code-display">------</div><div style="display:flex;flex-direction:column;gap:8px;"><button type="button" class="btn btn-primary btn-sm" onclick="iniciarModoHost()">📡 Activar Código</button><button type="button" class="btn btn-outline btn-sm" onclick="compartirEnlaceVinculo()">🔗 Enviar enlace al Celular</button><button type="button" class="btn btn-gold btn-sm" onclick="enviarTodosLosPdfsP2P()">📚 Enviar PDFs de 7 Libros</button></div></div>
+        <div style="background:#fff;padding:12px;border-radius:10px;border:1px solid var(--border);"><strong>En el CELULAR (Recibir):</strong><div class="field" style="margin-top:8px;"><label for="join-code-input">Código de la tablet:</label><input type="text" id="join-code-input" placeholder="Ej. 482910" style="font-weight:800;text-align:center;letter-spacing:2px;" /></div><button type="button" class="btn btn-success" style="width:100%;" onclick="conectarComoCelular()">🔗 Conectar con Tablet</button></div>
+      </div>
+    </div>
+    <div class="card" style="background:#FFFBEB;border-color:#FDE68A;margin-bottom:0;">
+      <div class="card-title" style="margin-bottom:8px;">📦 Opción 2: Pasar Todo en 1 Archivo (WhatsApp / Drive)</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" style="flex:1;" onclick="exportarPaqueteCompleto()">📤 Enviar / Descargar Paquete</button><label class="btn btn-gold" style="flex:1;cursor:pointer;margin:0;">📥 Cargar Paquete aquí<input type="file" id="import-package-input" accept=".json,.iasd,application/json" style="display:none;" onchange="importarPaqueteCompleto(event)" /></label></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-libro">
+  <div class="modal">
+    <h3 style="margin-top:0;color:var(--navy);">Configurar Libro / Documento</h3><input type="hidden" id="edit-libro-id" />
+    <div class="field"><label for="edit-libro-nombre">Nombre del Libro</label><input type="text" id="edit-libro-nombre" /></div>
+    <div class="field"><label for="edit-libro-desc">Descripción breve</label><input type="text" id="edit-libro-desc" /></div>
+    <div class="field"><label for="edit-libro-url">Enlace web / Drive (opcional)</label><input type="url" id="edit-libro-url" placeholder="https://..." /></div>
+    <div class="field"><label for="edit-libro-pdf">Subir archivo PDF (offline)</label><input type="file" id="edit-libro-pdf" accept="application/pdf,.pdf" /><small id="edit-libro-pdf-info" style="color:var(--muted);"></small></div>
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;"><button type="button" class="btn btn-danger btn-sm" onclick="eliminarPdfLibro()">🗑️ Quitar PDF</button><div style="display:flex;gap:8px;"><button type="button" class="btn btn-outline" onclick="closeModal('modal-libro')">Cancelar</button><button type="button" class="btn btn-primary" onclick="guardarEdicionLibro()">💾 Guardar</button></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-visor-pdf">
+  <div class="modal modal-lg">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;"><h3 id="visor-pdf-title" style="margin:0;color:var(--navy);">Documento PDF</h3><div style="display:flex;gap:8px;"><a id="visor-pdf-download" class="btn btn-gold btn-sm" target="_blank" rel="noopener">↗️ Abrir / Descargar</a><button type="button" class="btn btn-outline btn-sm" onclick="cerrarVisorPdf()">✖ Cerrar</button></div></div>
+    <iframe id="visor-pdf-frame" style="width:100%;height:70vh;border:1px solid var(--border);border-radius:10px;"></iframe>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-historial">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><h3 style="margin:0;color:var(--navy);">Historial de Actas Guardadas</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-historial')">✖ Cerrar</button></div>
+    <div class="item-list" id="historial-list"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="./app.js"></script>
+<script src="./sync.js"></script>
+</body>
+</html>
